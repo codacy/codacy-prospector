@@ -49,7 +49,8 @@ def runProspector(options, files, cwd=None):
     process = Popen(
         ['python3', '-m', 'prospector'] + options + files,
         stdout=PIPE,
-        cwd=cwd
+        cwd=cwd,
+        env={**os.environ, 'NO_COLOR': '1'}
     )
     stdout = process.communicate()[0]
     return stdout.decode('utf-8')
