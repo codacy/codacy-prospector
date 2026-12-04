@@ -45,6 +45,7 @@ def readJsonFile(path):
         res = json.loads(file.read())
     return res
 
+
 PROSPECTOR_WITH_FILES_FROM_STDIN = (
     "import sys; from prospector.run import main; "
     "sys.argv = ['prospector'] + sys.argv[1:] + sys.stdin.read().splitlines(); main()"

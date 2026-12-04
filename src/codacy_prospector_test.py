@@ -1,4 +1,6 @@
 from codacy_prospector import *
+from codacy_prospector import runProspectorWith
+import os
 import unittest
 import tempfile
 
