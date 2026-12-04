@@ -56,7 +56,8 @@ def runProspector(options, files, cwd=None):
         ['python3', '-c', PROSPECTOR_WITH_FILES_FROM_STDIN] + options,
         stdin=PIPE,
         stdout=PIPE,
-        cwd=cwd
+        cwd=cwd,
+        env={**os.environ, 'NO_COLOR': '1'}
     )
     stdout = process.communicate('\n'.join(files).encode('utf-8'))[0]
     return stdout.decode('utf-8')
