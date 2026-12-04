@@ -127,7 +127,7 @@ def runTool(configFile, srcDir):
     (options, files) = readConfiguration(configFile, srcDir)
     res = []
     filesWithPath = [os.path.join(srcDir,f) for f in files]
-    for chunk in chunks(filesWithPath, 10):
+    for chunk in chunks(filesWithPath, 200):
         res.extend(runProspectorWith(options, chunk, srcDir))
     for result in res:
         if result.filename.startswith(srcDir):
