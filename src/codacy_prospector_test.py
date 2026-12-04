@@ -49,15 +49,16 @@ class ResultTest(unittest.TestCase):
 
 class ProspectorTest(unittest.TestCase):
     maxDiff = None
-    def test_chunks(self):
-        l = ["file1", "file2"]
-        expected = [["file1", "file2"]]
-        out = chunks(l, 10)
-        self.assertEqual(out, expected)
-
-        expected2 = [["file1"], ["file2"]]
-        out2 = chunks(l, 1)
-        self.assertEqual(expected2, out2)
+    def test_file_list_longer_than_arg_max(self):
+        with tempfile.TemporaryDirectory() as directory:
+            nested = os.path.join(directory, *(['d' * 50] * 4))
+            os.makedirs(nested)
+            path = os.path.join(nested, 'unused.py')
+            with open(path, 'w', encoding='utf-8') as f:
+                print('import os', file=f)
+            files = [path] * (8 * 1024 * 1024 // len(path))
+            result = runProspectorWith(['--with-tool=pyflakes'], files, directory)
+            self.assertIn('unused-import', {r.sourceId for r in result})
 
     def test_readConfiguration(self):
         with tempfile.TemporaryDirectory() as directory:

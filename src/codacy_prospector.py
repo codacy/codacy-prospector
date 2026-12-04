@@ -45,13 +45,19 @@ def readJsonFile(path):
         res = json.loads(file.read())
     return res
 
+PROSPECTOR_WITH_FILES_FROM_STDIN = (
+    "import sys; from prospector.run import main; "
+    "sys.argv = ['prospector'] + sys.argv[1:] + sys.stdin.read().splitlines(); main()"
+)
+
 def runProspector(options, files, cwd=None):
     process = Popen(
-        ['python3', '-m', 'prospector'] + options + files,
+        ['python3', '-c', PROSPECTOR_WITH_FILES_FROM_STDIN] + options,
+        stdin=PIPE,
         stdout=PIPE,
         cwd=cwd
     )
-    stdout = process.communicate()[0]
+    stdout = process.communicate('\n'.join(files).encode('utf-8'))[0]
     return stdout.decode('utf-8')
 
 def isPython3(f):
@@ -113,9 +119,6 @@ def readConfiguration(configFile, srcDir):
         options = []
     return (options, [f for f in files if isPython3(f)])
 
-def chunks(lst,n):
-    return [lst[i:i + n] for i in range(0, len(lst), n)]
-
 def runProspectorWith(options, files, cwd):
     res = runProspector(
         ['--output-format=json'] + options,
@@ -125,10 +128,10 @@ def runProspectorWith(options, files, cwd):
 
 def runTool(configFile, srcDir):
     (options, files) = readConfiguration(configFile, srcDir)
-    res = []
+    if not files:
+        return []
     filesWithPath = [os.path.join(srcDir,f) for f in files]
-    for chunk in chunks(filesWithPath, 200):
-        res.extend(runProspectorWith(options, chunk, srcDir))
+    res = runProspectorWith(options, filesWithPath, srcDir)
     for result in res:
         if result.filename.startswith(srcDir):
             result.filename = os.path.relpath(result.filename, srcDir)
