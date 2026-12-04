@@ -94,6 +94,12 @@ class ProspectorTest(unittest.TestCase):
         result = withConfigAndSources(None, sources)
         self.assertEqual(len(result), 4)
 
+    def test_mypy(self):
+        sources = [('typed.py', 'x: int = "s"')]
+        config = '{"tools":[{"name":"prospector","patterns":[{"patternId":"mypy"}]}],"files":["typed.py"]}'
+        result = withConfigAndSources(config, sources)
+        self.assertEqual([(r.patternId, r.sourceId, r.line) for r in result], [('mypy', 'assignment', 1)])
+
     def test_timeout(self):
         self.assertEqual(getTimeout("60"), 60)
         self.assertEqual(getTimeout("blabla"), DEFAULT_TIMEOUT)
